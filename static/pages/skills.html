@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>技能 - MoCobe</title>
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/base.css">
+<link rel="stylesheet" href="/static/css/dropdown.css">
+<link rel="stylesheet" href="/static/css/sidebar.css">
+<link rel="stylesheet" href="/static/css/components.css">
+<link rel="stylesheet" href="/static/css/skills.css">
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+    <div class="sb-top"><a class="sb-brand" href="/"><span class="sb-dot"></span>MoCobe</a></div>
+    <nav class="sb-nav">
+        <a class="nl" href="/">对话</a>
+        <a class="nl" href="/pages/settings.html">设置</a>
+        <a class="nl" href="/pages/agents.html">智能体</a>
+        <a class="nl on" href="/pages/skills.html">技能</a>
+        <a class="nl" href="/pages/workspace.html">工作区</a>
+        <a class="nl" href="/pages/history.html">历史</a>
+    </nav>
+</aside>
+<main class="main skills-page">
+    <header class="hd">
+        <div class="flex ac gap8">
+            <span class="hd-t">技能</span>
+            <span style="font-size:11px;color:var(--fg-3)" id="skill-count"></span>
+        </div>
+        <div class="flex ac gap8">
+            <button class="btn btn-g btn-s" id="btn-import">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                导入
+            </button>
+            <button class="btn btn-p btn-s" id="btn-create">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                创建技能
+            </button>
+        </div>
+    </header>
+    <div class="skills-content">
+        <div class="skills-grid" id="sgrid"></div>
+        <input type="file" id="file-in" accept=".zip" hidden>
+    </div>
+</main>
+</div>
+
+<!-- Create Skill Modal -->
+<div class="modal-bg" id="modal-create">
+    <div class="modal-box" style="width:520px">
+        <div class="modal-h"><span style="font-size:13px;font-weight:600">创建技能</span><button class="btn-i" onclick="NA.modal.hide('modal-create')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+        <div class="modal-b" style="display:flex;flex-direction:column;gap:12px">
+            <div class="skill-field"><label>技能名称</label><input id="cs-name" placeholder="my-awesome-skill"></div>
+            <div class="skill-field"><label>描述</label><input id="cs-desc" placeholder="这个技能能做什么..."></div>
+            <div class="skill-field"><label>使用场景 (when_to_use)</label><input id="cs-when" placeholder="当用户需要...时使用此技能"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <div class="skill-field"><label>分类</label><input id="cs-cat" placeholder="development" value="general"></div>
+                <div class="skill-field"><label>标签</label><input id="cs-tags" placeholder="python, api, web"></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <div class="skill-field"><label>授权工具 (allowed-tools)</label><input id="cs-tools" placeholder="ws_read, ws_write, code_executor"></div>
+                <div class="skill-field"><label>模型覆盖</label><input id="cs-model" placeholder="留空使用默认"></div>
+            </div>
+            <div class="skill-field"><label>系统提示词</label><textarea id="cs-prompt" rows="5" placeholder="定义智能体的角色、能力和行为规范..."></textarea><div class="hint">Markdown 格式。支持 $ARGUMENTS 变量替换。</div></div>
+        </div>
+        <div class="modal-f"><button class="btn btn-g" onclick="NA.modal.hide('modal-create')">取消</button><button class="btn btn-p" id="btn-confirm">创建</button></div>
+    </div>
+</div>
+
+<!-- Edit / Preview Modal -->
+<div class="modal-bg" id="modal-edit">
+    <div class="modal-box" style="width:680px;max-width:90vw;max-height:85vh;display:flex;flex-direction:column">
+        <div class="skill-editor-header">
+            <span class="skill-editor-title" id="edit-title">编辑技能</span>
+            <div class="skill-editor-tabs">
+                <button class="skill-tab active" data-panel="edit">编辑</button>
+                <button class="skill-tab" data-panel="preview">预览</button>
+            </div>
+        </div>
+        <!-- Edit Panel -->
+        <div class="skill-editor-body" id="panel-edit">
+            <div class="skill-field"><label>名称</label><input id="ed-name" readonly style="opacity:0.6"></div>
+            <div class="skill-field"><label>描述</label><input id="ed-desc" placeholder="技能描述"></div>
+            <div class="skill-field"><label>使用场景 (when_to_use)</label><input id="ed-when" placeholder="当用户需要...时使用此技能"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <div class="skill-field"><label>分类</label><input id="ed-cat"></div>
+                <div class="skill-field"><label>标签（逗号分隔）</label><input id="ed-tags"></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <div class="skill-field"><label>授权工具</label><input id="ed-tools" placeholder="ws_read, ws_write"></div>
+                <div class="skill-field"><label>模型覆盖</label><input id="ed-model" placeholder="留空使用默认"></div>
+            </div>
+            <div class="skill-field">
+                <label>系统提示词 (Prompt)</label>
+                <textarea id="ed-prompt" rows="12" placeholder="定义智能体的角色和能力...&#10;&#10;支持变量:&#10;$ARGUMENTS - 用户输入&#10;${SKILL_DIR} - 技能目录"></textarea>
+                <div class="hint">Markdown 格式。支持 $ARGUMENTS 变量和 `!command` shell 执行。</div>
+            </div>
+        </div>
+        <!-- Preview Panel -->
+        <div class="skill-editor-body" id="panel-preview" style="display:none">
+            <div class="skill-preview" id="preview-body"></div>
+        </div>
+        <div class="skill-editor-footer">
+            <span style="font-size:11px;color:var(--fg-3)" id="edit-info"></span>
+            <div class="flex gap8">
+                <button class="btn btn-g" onclick="NA.modal.hide('modal-edit')">取消</button>
+                <button class="btn btn-p" id="btn-save-edit">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/static/common.js"></script>
+<script>
+(function(){
+    var $=function(s){return document.querySelector(s)},$$=function(s){return Array.from(document.querySelectorAll(s))};
+    var _skills = [];
+    var _editingName = '';
+
+    // ---- Load & Render ----
+    function load(){
+        NA.api('/api/skills/list').then(function(d){
+            _skills = d.skills||[];
+            $('#skill-count').textContent = _skills.length + ' 个技能';
+            render();
+        }).catch(function(){});
+    }
+
+    function render(){
+        var g = $('#sgrid');
+        if(!_skills.length){
+            g.innerHTML = '<div class="skills-empty"><div class="skills-empty-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div><h3>暂无技能</h3><p>创建或导入技能来扩展 MoCobe 的能力</p></div>';
+            return;
+        }
+        g.innerHTML = _skills.map(function(s){
+            var tags = '';
+            if(s.category && s.category !== 'general') tags += '<span class="skill-tag cat">'+esc(s.category)+'</span>';
+            if(s.has_files) tags += '<span class="skill-tag files">'+s.file_count+' 文件</span>';
+            if(s.allowed_tools && s.allowed_tools.length) tags += '<span class="skill-tag">'+s.allowed_tools.length+' 工具</span>';
+            if(s.model) tags += '<span class="skill-tag cat">'+esc(s.model)+'</span>';
+            if(s.effort) tags += '<span class="skill-tag">'+esc(s.effort)+'</span>';
+            if(s.tags && s.tags.length) tags += s.tags.slice(0,3).map(function(t){return '<span class="skill-tag">'+esc(t)+'</span>'}).join('');
+
+            var desc = esc(s.description || '无描述');
+            var when = s.when_to_use ? '<div style="font-size:10.5px;color:var(--accent);margin-top:4px;font-style:italic">' + esc(s.when_to_use) + '</div>' : '';
+
+            return '<div class="skill-card">' +
+                '<div class="skill-card-body">' +
+                '<div class="skill-card-top"><span class="skill-card-name">/' + esc(s.name) + '</span>' +
+                '<button class="skill-card-toggle '+(s.enabled?'on':'')+'" onclick="toggleSk(\''+esc(s.name)+'\')"></button></div>' +
+                '<div class="skill-card-desc">' + desc + '</div>' +
+                when +
+                (tags ? '<div class="skill-card-meta">' + tags + '</div>' : '') +
+                '<div class="skill-card-actions">' +
+                '<button class="skill-btn" onclick="editSk(\''+esc(s.name)+'\')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 114 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>编辑</button>' +
+                '<a class="skill-btn" href="/api/skills/'+esc(s.name)+'/export"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>导出</a>' +
+                '<button class="skill-btn danger" onclick="delSk(\''+esc(s.name)+'\')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>删除</button>' +
+                '</div></div></div>';
+        }).join('');
+    }
+
+    function esc(t){return NA.esc(t||'');}
+
+    // ---- Toggle ----
+    window.toggleSk = function(n){
+        NA.api('/api/skills/'+n+'/toggle',{method:'POST'}).then(function(){load()});
+    };
+
+    // ---- Delete ----
+    window.delSk = function(n){
+        if(!confirm('确定删除技能 /'+n+'？')) return;
+        NA.api('/api/skills/'+n,{method:'DELETE'}).then(function(){
+            NA.toast('已删除','ok'); load();
+        });
+    };
+
+    // ---- Edit ----
+    window.editSk = function(name){
+        _editingName = name;
+        NA.api('/api/skills/'+name).then(function(d){
+            var s = d.skill || {};
+            $('#edit-title').textContent = '编辑 /' + name;
+            $('#ed-name').value = s.name || name;
+            $('#ed-desc').value = s.description || '';
+            $('#ed-when').value = s.when_to_use || '';
+            $('#ed-cat').value = s.category || '';
+            $('#ed-tags').value = (s.tags||[]).join(', ');
+            $('#ed-tools').value = (s.allowed_tools||[]).join(', ');
+            $('#ed-model').value = s.model || '';
+            $('#ed-prompt').value = '';  // Load prompt separately
+            $('#edit-info').textContent = '';
+            // Switch to edit tab
+            $$('.skill-tab').forEach(function(t){t.classList.remove('active')});
+            $$('.skill-tab')[0].classList.add('active');
+            $('#panel-edit').style.display = '';
+            $('#panel-preview').style.display = 'none';
+            // Load SKILL.md content
+            loadPrompt(name);
+            NA.modal.show('modal-edit');
+        }).catch(function(e){NA.toast('加载失败','err')});
+    };
+
+    function loadPrompt(name){
+        NA.api('/api/skills/'+name+'/prompt').then(function(d){
+            if(d.content) {
+                $('#ed-prompt').value = d.content;
+                $('#edit-info').textContent = (d.lines||0) + ' 行 · ' + ((d.size||0) < 1024 ? (d.size||0)+' B' : ((d.size||0)/1024).toFixed(1)+' KB');
+            }
+        }).catch(function(){});
+    }
+
+    // ---- Save ----
+    $('#btn-save-edit').addEventListener('click', function(){
+        var name = _editingName;
+        if(!name) return;
+
+        // Save all metadata
+        NA.api('/api/skills/'+name+'/update', {method:'POST', body:{
+            description: $('#ed-desc').value,
+            category: $('#ed-cat').value,
+            tags: $('#ed-tags').value,
+            when_to_use: $('#ed-when').value,
+            allowed_tools: $('#ed-tools').value,
+            model: $('#ed-model').value
+        }}).catch(function(){});
+
+        // Save prompt content
+        var prompt = $('#ed-prompt').value;
+        NA.api('/api/skills/'+name+'/prompt', {method:'POST', body:{content:prompt}}).then(function(){
+            NA.toast('保存成功','ok');
+            NA.modal.hide('modal-edit');
+            load();
+        }).catch(function(e){NA.toast('保存失败: '+e.message,'err')});
+    });
+
+    // ---- Tabs ----
+    $$('.skill-tab').forEach(function(tab){
+        tab.addEventListener('click', function(){
+            $$('.skill-tab').forEach(function(t){t.classList.remove('active')});
+            tab.classList.add('active');
+            var panel = tab.dataset.panel;
+            if(panel === 'edit'){
+                $('#panel-edit').style.display = '';
+                $('#panel-preview').style.display = 'none';
+            } else {
+                $('#panel-edit').style.display = 'none';
+                $('#panel-preview').style.display = '';
+                // Render preview
+                var md = $('#ed-prompt').value || '';
+                $('#preview-body').innerHTML = NA.md(md);
+                NA.renderMath($('#preview-body'));
+            }
+        });
+    });
+
+    // ---- Import ----
+    var fi = $('#file-in');
+    $('#btn-import').addEventListener('click', function(){ fi.click(); });
+    fi.addEventListener('change', function(e){
+        var f = e.target.files[0]; if(!f) return;
+        var fd = new FormData(); fd.append('file', f);
+        fetch('/api/skills/install', {method:'POST', body:fd})
+            .then(function(r){return r.json()})
+            .then(function(d){
+                if(d.success){ NA.toast('导入成功: '+(d.skill?d.skill.name:''),'ok'); load(); }
+                else { NA.toast('导入失败: '+(d.error||''),'err'); }
+            })
+            .catch(function(e){NA.toast('导入失败: '+e.message,'err')});
+        e.target.value = '';
+    });
+
+    // ---- Create ----
+    $('#btn-create').addEventListener('click', function(){ NA.modal.show('modal-create'); });
+    $('#btn-confirm').addEventListener('click', function(){
+        var n = $('#cs-name').value.trim(); if(!n){NA.toast('请输入名称','warn');return;}
+        NA.api('/api/skills/create', {method:'POST', body:{
+            name:n, description:$('#cs-desc').value,
+            category:$('#cs-cat').value,
+            tags:$('#cs-tags').value.split(',').map(function(t){return t.trim()}).filter(Boolean),
+            system_prompt:$('#cs-prompt').value
+        }}).then(function(){
+            NA.modal.hide('modal-create');
+            NA.toast('创建成功','ok');
+            load();
+        }).catch(function(e){NA.toast('失败: '+e.message,'err')});
+    });
+
+    load();
+})();
+</script>
+</body>
+</html>

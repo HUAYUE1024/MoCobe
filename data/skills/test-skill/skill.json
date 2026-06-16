@@ -1,0 +1,14 @@
+{
+  "name": "test-skill",
+  "version": "1.0.0",
+  "description": "Test skill for verification",
+  "author": "MoCobe",
+  "category": "test",
+  "tags": [
+    "test"
+  ],
+  "enabled": true,
+  "variables": {},
+  "installed_at": 1781361214.913056,
+  "updated_at": 1781361214.913065
+}

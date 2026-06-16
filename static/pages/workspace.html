@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工作区 - MoCobe</title>
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/base.css">
+<link rel="stylesheet" href="/static/css/dropdown.css">
+<link rel="stylesheet" href="/static/css/sidebar.css">
+<link rel="stylesheet" href="/static/css/components.css">
+<link rel="stylesheet" href="/static/css/messages.css">
+<style>
+    .ws-layout{display:flex;flex:1;min-height:0;overflow:hidden}
+    .ws-files{width:280px;display:flex;flex-direction:column;border-right:1px solid var(--bdr);background:var(--bg-w);flex-shrink:0}
+    .ws-bc{display:flex;align-items:center;gap:3px;padding:8px 12px;border-bottom:1px solid var(--bdr);font-size:11px;flex-wrap:wrap}
+    .bc{cursor:pointer;color:var(--fg2);padding:2px 4px;border-radius:3px;transition:all .1s}.bc:hover{color:var(--ac);background:var(--ac-s)}.bc-root{color:var(--ac);font-weight:500}.bc-sep{color:var(--fg3)}
+    .ws-list{flex:1;overflow-y:auto;padding:4px}
+    .fi-item{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:6px;cursor:pointer;transition:background .1s;position:relative}
+    .fi-item:hover{background:var(--bg-s)}
+    .fi-item .fi-icon{width:14px;height:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .fi-item.is-d .fi-icon{color:var(--ac)}.fi-item.is-f .fi-icon{color:var(--fg3)}
+    .fi-item .fi-name{flex:1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .fi-item.is-d .fi-name{font-weight:500}
+    .fi-item .fi-size{font-size:10px;color:var(--fg3);flex-shrink:0}
+    .fi-actions{display:flex;align-items:center;gap:2px;flex-shrink:0}
+    .fi-item .fi-dl{background:none;border:none;color:var(--fg3);cursor:pointer;padding:4px;border-radius:4px;transition:all .15s;display:flex;align-items:center;justify-content:center}
+    .fi-item .fi-dl:hover{color:var(--ac);background:var(--ac-s)}
+    .fi-item .fi-del{background:none;border:none;color:var(--fg3);cursor:pointer;padding:4px;font-size:14px;border-radius:4px;transition:all .15s;display:flex;align-items:center;justify-content:center;opacity:.5}
+    .fi-item:hover .fi-del{opacity:1}
+    .fi-item .fi-del:hover{color:var(--err)}
+    .ws-editor{flex:1;display:flex;flex-direction:column;min-width:0}
+    .ed-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--fg3);gap:8px}
+    .ed-empty p{font-size:13px}
+    .ed-active{flex:1;display:flex;flex-direction:column;min-height:0}
+    .ed-bar{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;border-bottom:1px solid var(--bdr);background:var(--bg)}
+    .ed-name{font-size:12px;font-weight:500;font-family:var(--fm)}
+    .ed-status{font-size:10px;color:var(--w)}
+    .ed-textarea{flex:1;width:100%;border:none;outline:none;resize:none;padding:12px 14px;font-family:var(--fm);font-size:12.5px;line-height:1.55;color:var(--fg);background:var(--bg-w);tab-size:4}
+    .ed-info{display:flex;gap:14px;padding:5px 12px;border-top:1px solid var(--bdr);font-size:10px;color:var(--fg3);background:var(--bg)}
+    .conv-sel{padding:10px;border-bottom:1px solid var(--bdr)}
+    .conv-sel label{font-size:10.5px;color:var(--fg-sb);font-weight:500;display:block;margin-bottom:5px}
+    .conv-sel select{width:100%;height:28px;font-size:11.5px;background:var(--sb-h);color:var(--fg-sb-h);border:1px solid transparent;border-radius:5px;padding:0 8px;outline:none;font-family:var(--f)}
+    @media(max-width:768px){.ws-layout{flex-direction:column}.ws-files{width:100%;height:35vh;border-right:none;border-bottom:1px solid var(--bdr)}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+    <div class="sb-top"><a class="sb-brand" href="/"><span class="sb-dot"></span>MoCobe</a></div>
+    <nav class="sb-nav">
+        <a class="nl" href="/">对话</a>
+        <a class="nl" href="/pages/settings.html">设置</a>
+        <a class="nl" href="/pages/agents.html">智能体</a>
+        <a class="nl" href="/pages/skills.html">技能</a>
+        <a class="nl on" href="/pages/workspace.html">工作区</a>
+        <a class="nl" href="/pages/history.html">历史</a>
+    </nav>
+    <div class="conv-sel">
+        <label>当前对话工作区</label>
+        <div class="dd" id="dd-conv">
+            <button class="dd-btn" id="dd-conv-btn" style="width:100%">选择对话... <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button>
+            <div class="dd-menu" id="dd-conv-menu" style="width:100%">
+                <div class="dd-item on" data-value="">选择对话...</div>
+            </div>
+            <input type="hidden" id="conv-select" value="">
+        </div>
+    </div>
+</aside>
+<main class="main">
+    <header class="hd">
+        <div class="flex ac gap8"><span class="hd-t">工作区</span><span id="ws-path" style="font-size:11px;color:var(--fg3);font-family:var(--fm)">/</span></div>
+        <div class="flex ac gap8">
+            <button class="btn btn-g btn-s" id="btn-new-file">新建文件</button>
+            <button class="btn btn-g btn-s" id="btn-new-dir">新建目录</button>
+            <button class="btn btn-g btn-s" id="btn-refresh">刷新</button>
+        </div>
+    </header>
+    <div class="ws-layout">
+        <div class="ws-files">
+            <div class="ws-bc" id="ws-bc"><span class="bc bc-root" data-path="">workspace</span></div>
+            <div class="ws-list" id="ws-list"></div>
+        </div>
+        <div class="ws-editor">
+            <div class="ed-empty" id="ed-empty">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity=".3"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <p>选择文件查看和编辑</p>
+            </div>
+            <div class="ed-active hidden" id="ed-active">
+                <div class="ed-bar">
+                    <span class="ed-name" id="ed-name"></span>
+                    <div class="flex ac gap4"><span class="ed-status" id="ed-status"></span><button class="btn btn-p btn-s" id="btn-save">保存</button><button class="btn btn-g btn-s" id="btn-close">关闭</button></div>
+                </div>
+                <textarea class="ed-textarea" id="ed-textarea" spellcheck="false"></textarea>
+                <div class="ed-info"><span id="ed-lines">0 行</span><span id="ed-size">0 B</span></div>
+            </div>
+        </div>
+    </div>
+</main>
+</div>
+<div class="modal-bg" id="modal-new">
+    <div class="modal-box" style="width:360px">
+        <div class="modal-h"><span style="font-size:13px;font-weight:600" id="modal-title">新建文件</span><button class="btn-i" onclick="NA.modal.hide('modal-new')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+        <div class="modal-b"><div class="fg"><label class="fl" id="modal-label">文件名</label><input class="fi" id="modal-input" placeholder="example.py"></div></div>
+        <div class="modal-f"><button class="btn btn-g" onclick="NA.modal.hide('modal-new')">取消</button><button class="btn btn-p" id="btn-modal-ok">创建</button></div>
+    </div>
+</div>
+<script src="/static/common.js"></script>
+<script>
+(function(){
+    var $=function(s){return document.querySelector(s)},$$=function(s){return Array.from(document.querySelectorAll(s))};
+    var curPath='',curFile='',isDirty=false,modalMode='file',curConvId='';
+
+    function getCid(){var p=new URLSearchParams(location.search);var u=p.get('conv_id');var s=null;try{s=localStorage.getItem('na_sid')}catch(e){}return u||s||'';}
+
+    function loadConvList(){
+        NA.api('/api/chat/sessions').then(function(d){
+            var dd=document.getElementById('dd-conv');
+            var menu=dd.querySelector('.dd-menu');
+            menu.innerHTML='<div class="dd-item on" data-value="">选择对话...</div>';
+            (d.sessions||[]).forEach(function(s){
+                NA.addDropdownItem('dd-conv',s.id,(s.title||'未命名').slice(0,28));
+            });
+            // Set current if exists
+            if(curConvId) NA.setDropdownValue('dd-conv',curConvId);
+        }).catch(function(){});
+    }
+
+    function api(path){var sep=path.indexOf('?')>=0?'&':'?';return NA.api(path+sep+'conv_id='+encodeURIComponent(curConvId));}
+    function apiP(path,body){body.conv_id=curConvId;return NA.api(path,{method:'POST',body:body});}
+
+    function loadDir(path){curPath=path||'';api('/api/workspace/list?path='+encodeURIComponent(curPath)).then(function(d){renderBc(curPath);renderFiles(d.items||[]);$('#ws-path').textContent='/'+(curPath||'')}).catch(function(){NA.toast('加载失败','err')});}
+
+    function renderBc(path){var el=$('#ws-bc');var html='<span class="bc bc-root" data-path="">workspace</span>';if(path){var parts=path.split('/').filter(Boolean);var acc='';parts.forEach(function(p){acc+=(acc?'/':'')+p;html+=' <span class="bc-sep">/</span> <span class="bc" data-path="'+acc+'">'+p+'</span>'})}el.innerHTML=html;$$('.bc',el).forEach(function(i){i.addEventListener('click',function(){loadDir(i.dataset.path)})});}
+
+    function renderFiles(items){
+        var el=$('#ws-list');
+        if(!items.length){el.innerHTML='<div class="empty" style="padding:28px"><div class="et">空目录</div><div class="eh">AI 创建的文件会显示在这里</div></div>';return}
+        el.innerHTML=items.map(function(f){
+            var icon=f.is_dir
+                ?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>'
+                :'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+            var dlBtn = f.is_dir ? '' : '<button class="fi-dl" data-path="'+f.path+'" title="下载"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>';
+            var delBtn = '<button class="fi-del" data-path="'+f.path+'">&times;</button>';
+            return '<div class="fi-item '+(f.is_dir?'is-d':'is-f')+'" data-path="'+f.path+'" data-dir="'+f.is_dir+'"><span class="fi-icon">'+icon+'</span><span class="fi-name">'+f.name+'</span><span class="fi-size">'+(f.is_dir?'':f.size_human)+'</span><span class="fi-actions">'+dlBtn+delBtn+'</span></div>';
+        }).join('');
+        $$('.fi-item',el).forEach(function(i){i.addEventListener('click',function(e){if(e.target.closest('.fi-dl')||e.target.closest('.fi-del'))return;if(i.dataset.dir==='true')loadDir(i.dataset.path);else openFile(i.dataset.path)})});
+        $$('.fi-del',el).forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();if(!confirm('删除 '+b.dataset.path+'？'))return;apiP('/api/workspace/delete',{path:b.dataset.path}).then(function(){NA.toast('已删除','ok');loadDir(curPath);if(curFile===b.dataset.path)closeEd()})})});
+        $$('.fi-dl',el).forEach(function(b){b.addEventListener('click',function(e){
+            e.stopPropagation();
+            var cid = curConvId || '';
+            var url = '/api/workspace/download?path=' + encodeURIComponent(b.dataset.path) + '&conv_id=' + encodeURIComponent(cid);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = b.dataset.path.split('/').pop();
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        })});
+    }
+
+    function openFileFromChat(path){
+        // Navigate to the file's directory and open it
+        var dir=path.split('/').slice(0,-1).join('/');
+        if(dir){curPath=dir;}
+        loadDir(curPath).then(function(){openFile(path);});
+    }
+
+    function openFile(path){
+        if(isDirty&&!confirm('文件未保存，确定切换？'))return;
+        api('/api/workspace/read?path='+encodeURIComponent(path)).then(function(d){
+            curFile=path;isDirty=false;
+            $('#ed-empty').classList.add('hidden');
+            $('#ed-active').classList.remove('hidden');
+            $('#ed-name').textContent=path;
+            var textarea=$('#ed-textarea');
+            if(d.is_binary){
+                textarea.value=d.content||'[Binary file]';
+                textarea.disabled=true;
+                $('#ed-status').textContent='只读 (二进制文件)';
+            } else if(d.is_html){
+                // Render HTML content in a preview div
+                textarea.style.display='none';
+                var preview=document.getElementById('ed-preview');
+                if(!preview){
+                    preview=document.createElement('div');
+                    preview.id='ed-preview';
+                    preview.style.cssText='flex:1;overflow-y:auto;padding:16px 20px;font-size:14px;line-height:1.7;color:var(--fg);background:var(--bg-raised)';
+                    textarea.parentNode.insertBefore(preview,textarea.nextSibling);
+                }
+                preview.innerHTML=d.content;
+                preview.style.display='block';
+                textarea.disabled=true;
+                $('#ed-status').textContent='预览模式';
+            } else {
+                // Show textarea, hide preview
+                textarea.style.display='';
+                textarea.disabled=false;
+                textarea.value=d.content||'';
+                var preview=document.getElementById('ed-preview');
+                if(preview) preview.style.display='none';
+                $('#ed-status').textContent='';
+            }
+            $('#ed-lines').textContent=(d.lines||0)+' 行';
+            $('#ed-size').textContent=(d.size||0)+' B';
+        }).catch(function(){NA.toast('读取失败','err')});
+    }
+
+    function saveFile(){if(!curFile)return;apiP('/api/workspace/write',{path:curFile,content:$('#ed-textarea').value}).then(function(){isDirty=false;$('#ed-status').textContent='已保存';setTimeout(function(){var e=$('#ed-status');if(e)e.textContent=''},2000);NA.toast('保存成功','ok')}).catch(function(){NA.toast('保存失败','err')});}
+
+    function closeEd(){curFile='';isDirty=false;$('#ed-empty').classList.remove('hidden');$('#ed-active').classList.add('hidden');}
+
+    function showModal(mode){modalMode=mode;$('#modal-title').textContent=mode==='file'?'新建文件':'新建目录';$('#modal-label').textContent=mode==='file'?'文件名':'目录名';$('#modal-input').placeholder=mode==='file'?'example.py':'new-folder';$('#modal-input').value='';NA.modal.show('modal-new');setTimeout(function(){$('#modal-input').focus()},100);}
+
+    document.addEventListener('DOMContentLoaded',function(){
+        curConvId=getCid();loadConvList();loadDir('');
+        document.getElementById('dd-conv-btn').addEventListener('change',function(){curConvId=document.getElementById('conv-select').value;try{if(curConvId)localStorage.setItem('na_sid',curConvId)}catch(e){}loadDir('');closeEd()});
+
+        // Handle ?open= parameter from chat file links
+        var p=new URLSearchParams(location.search);
+        var openFile=p.get('open');
+        if(openFile){setTimeout(function(){openFileFromChat(openFile)},500);}
+        $('#btn-refresh').addEventListener('click',function(){loadDir(curPath)});
+        $('#btn-new-file').addEventListener('click',function(){showModal('file')});
+        $('#btn-new-dir').addEventListener('click',function(){showModal('dir')});
+        $('#btn-save').addEventListener('click',saveFile);
+        $('#btn-close').addEventListener('click',closeEd);
+        $('#btn-modal-ok').addEventListener('click',function(){var n=$('#modal-input').value.trim();if(!n)return;var fp=curPath?curPath+'/'+n:n;if(modalMode==='file')apiP('/api/workspace/write',{path:fp,content:''});else apiP('/api/workspace/mkdir',{path:fp});NA.modal.hide('modal-new');NA.toast('创建成功','ok');loadDir(curPath)});
+        $('#modal-input').addEventListener('keydown',function(e){if(e.key==='Enter')$('#btn-modal-ok').click()});
+        $('#ed-textarea').addEventListener('input',function(){isDirty=true;$('#ed-status').textContent='未保存'});
+        document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();saveFile()}});
+    });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+/* =============================================
+   Custom Dropdown - Replaces native <select>
+   Pure div-based, fully styled, no browser defaults
+   ============================================= */
+
+/* ---- Dropdown Container ---- */
+.dd {
+    position: relative;
+    display: inline-block;
+}
+
+/* ---- Dropdown Button ---- */
+.dd-btn {
+    height: 30px;
+    padding: 0 28px 0 10px;
+    font-size: 12.5px;
+    font-family: var(--font);
+    font-weight: 500;
+    background: var(--bg-sunken);
+    border: 1px solid var(--border);
+    border-radius: var(--r-s);
+    color: var(--fg);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    position: relative;
+}
+
+.dd-btn svg {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    transition: transform 0.15s;
+    color: var(--fg-3);
+}
+
+.dd-btn:hover {
+    border-color: var(--border-h);
+    background: var(--bg-raised);
+}
+
+.dd.open .dd-btn {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+}
+
+.dd.open .dd-btn svg {
+    transform: translateY(-50%) rotate(180deg);
+}
+
+/* ---- Dropdown Menu ---- */
+.dd-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    min-width: 100%;
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--r-m);
+    box-shadow: var(--shadow-l);
+    padding: 4px;
+    z-index: 100;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition: all 0.15s var(--ease);
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+.dd.open .dd-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+/* ---- Dropdown Item ---- */
+.dd-item {
+    padding: 8px 12px;
+    font-size: 13px;
+    color: var(--fg);
+    border-radius: var(--r-s);
+    cursor: pointer;
+    transition: background 0.1s;
+    white-space: nowrap;
+}
+
+.dd-item:hover {
+    background: var(--bg-sunken);
+}
+
+.dd-item.on {
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-weight: 500;
+}
+
+/* ---- Form Select (.fs) - kept for sub-pages ---- */
+.fs {
+    width: 100%;
+    height: 36px;
+    padding: 0 28px 0 11px;
+    font-family: var(--font);
+    font-size: 13px;
+    color: var(--fg);
+    background: var(--bg-sunken);
+    border: 1px solid var(--border);
+    border-radius: var(--r-s);
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 9px center;
+    transition: border-color 0.15s;
+}
+
+.fs:focus { border-color: var(--accent); }
+
+/* ---- Input (.fi) ---- */
+.fi {
+    width: 100%;
+    height: 36px;
+    padding: 0 11px;
+    font-family: var(--font);
+    font-size: 13px;
+    color: var(--fg);
+    background: var(--bg-sunken);
+    border: 1px solid var(--border);
+    border-radius: var(--r-s);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.fi::placeholder { color: var(--fg-3); }
+.fi:hover { border-color: var(--border-h); }
+.fi:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+    background: var(--bg-raised);
+}
+
+/* ---- Textarea (.ft) ---- */
+.ft {
+    width: 100%;
+    min-height: 72px;
+    padding: 9px 11px;
+    font-family: var(--font);
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--fg);
+    background: var(--bg-sunken);
+    border: 1px solid var(--border);
+    border-radius: var(--r-s);
+    outline: none;
+    resize: vertical;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.ft::placeholder { color: var(--fg-3); }
+.ft:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+    background: var(--bg-raised);
+}
+
+/* ---- Form Group ---- */
+.fg { margin-bottom: 12px; }
+
+.fl {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--fg-2);
+    margin-bottom: 5px;
+}
+
+.fh {
+    font-size: 11px;
+    color: var(--fg-3);
+    margin-top: 3px;
+}
+
+/* ---- Toggle Switch ---- */
+.tog {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    background: var(--border-h);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s;
+}
+
+.tog.on { background: var(--accent); }
+
+.tog::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.15s;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.tog.on::after { transform: translateX(16px); }
+
+/* ---- Conversation Select (workspace page) ---- */
+.conv-select-wrap {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.conv-select-wrap label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--fg-3);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.conv-select {
+    width: 100%;
+    height: 34px;
+    padding: 0 28px 0 10px;
+    font-size: 12.5px;
+    font-family: var(--font);
+    background: var(--bg-sunken);
+    border: 1px solid var(--border);
+    border-radius: var(--r-s);
+    color: var(--fg);
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 9px center;
+    transition: border-color 0.15s;
+}
+
+.conv-select:focus { border-color: var(--accent); }
+.conv-select option { padding: 8px; }

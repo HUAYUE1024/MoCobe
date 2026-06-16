@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MoCobe</title>
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/base.css">
+<link rel="stylesheet" href="/static/css/main.css">
+<link rel="stylesheet" href="/static/css/sidebar.css">
+<link rel="stylesheet" href="/static/css/dropdown.css">
+<link rel="stylesheet" href="/static/css/messages.css">
+<link rel="stylesheet" href="/static/css/chat-content.css">
+<link rel="stylesheet" href="/static/css/chat.css">
+<link rel="stylesheet" href="/static/css/input-box.css">
+<link rel="stylesheet" href="/static/css/components.css">
+<link rel="stylesheet" href="/static/css/reasoning.css">
+<link rel="stylesheet" href="/static/css/preview.css">
+<link rel="stylesheet" href="/static/css/preview-code.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23818cf8'/><stop offset='100%' stop-color='%232563eb'/></linearGradient></defs><rect width='32' height='32' rx='8' fill='url(%23g)'/><text x='16' y='22' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold' font-size='16'>M</text></svg>">
+</head>
+<body>
+<div class="app">
+<aside class="sidebar collapsed" id="sb">
+    <div class="sb-top"><a class="sb-brand" href="/"><span class="sb-dot"></span>MoCobe</a><button class="btn-i btn-i-s" id="btn-new" title="新对话"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="sb-search"><input type="text" id="sb-search" placeholder="搜索..."></div>
+    <nav class="sb-nav">
+        <a class="nl on" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>对话</a>
+        <a class="nl" href="/pages/settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4"/></svg>设置</a>
+        <a class="nl" href="/pages/agents.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>智能体</a>
+        <a class="nl" href="/pages/skills.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>技能</a>
+        <a class="nl" href="/pages/workspace.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>工作区</a>
+        <a class="nl" href="/pages/history.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>历史</a>
+    </nav>
+    <div class="sb-sessions" id="sessions"></div>
+    <div class="sb-user" id="sb-user" style="display:none">
+        <div class="sb-avatar" id="sb-avatar">U</div>
+        <span class="sb-username" id="sb-username"></span>
+    </div>
+    <div class="sb-foot">
+        <span id="prov-tag">未配置模型</span>
+        <div style="display:flex;gap:4px">
+            <button class="sb-clear" id="btn-clear-all" title="清空所有对话和工作区">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+            </button>
+            <button class="sb-clear" id="btn-logout" title="退出登录">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </button>
+        </div>
+    </div>
+</aside>
+
+<main class="main" style="position:relative">
+    <header class="hd">
+        <div class="flex ac gap8">
+            <button class="btn-i" id="btn-sb-toggle" title="切换侧边栏"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg></button>
+            <span class="hd-t" id="chat-title">新对话</span>
+            <button class="btn-i" id="btn-reason" title="推理过程"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
+        </div>
+        <div class="hd-c">
+            <div class="dd" id="dd-agent">
+                <button class="dd-btn" id="dd-agent-btn">智能路由 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button>
+                <div class="dd-menu" id="dd-agent-menu">
+                    <div class="dd-item on" data-value="">智能路由</div>
+                    <div class="dd-item" data-value="code">代码专家</div>
+                    <div class="dd-item" data-value="search">搜索研究</div>
+                    <div class="dd-item" data-value="file">文件管理</div>
+                    <div class="dd-item" data-value="analysis">数据分析</div>
+                    <div class="dd-item" data-value="creative">创意写作</div>
+                </div>
+                <input type="hidden" id="sel-agent" value="">
+            </div>
+            <div class="dd" id="dd-model">
+                <button class="dd-btn" id="dd-model-btn">默认模型 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button>
+                <div class="dd-menu" id="dd-model-menu">
+                    <div class="dd-item on" data-value="">默认模型</div>
+                </div>
+                <input type="hidden" id="sel-model" value="">
+            </div>
+        </div>
+    </header>
+
+    <div class="mw" id="mw">
+        <div class="ms" id="msgs">
+            <div class="welcome" id="welcome">
+                <h1>MoCobe</h1>
+                <p class="sub">智能代理系统</p>
+                <div class="wg">
+                    <div class="wc" data-a="code"><div class="wi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div><div class="wl">代码开发</div><div class="wd">编写、调试、执行代码</div></div>
+                    <div class="wc" data-a="search"><div class="wi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></div><div class="wl">信息搜索</div><div class="wd">搜索网页、获取资讯</div></div>
+                    <div class="wc" data-a="analysis"><div class="wi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div><div class="wl">数据分析</div><div class="wd">分析数据、生成报告</div></div>
+                    <div class="wc" data-a="creative"><div class="wi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 114 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></div><div class="wl">创意写作</div><div class="wd">撰写文章、创意内容</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="input-area" id="input-area">
+        <div class="input-wrap">
+            <div class="img-strip" id="img-strip"></div>
+            <div class="input-box" id="input-box">
+                <div class="input-toolbar">
+                    <button class="input-tool" id="btn-img" title="上传文件">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+                    </button>
+                    <input type="file" id="file-in" multiple hidden>
+                </div>
+                <textarea id="msg-input" placeholder="输入消息...  / 使用技能" rows="1" spellcheck="false"></textarea>
+                <div class="slash-popup" id="slash-popup"></div>
+                <button class="btn-send" id="btn-send" title="发送 (Enter)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                </button>
+                <button class="btn-stop" id="btn-stop" title="停止生成" style="display:none">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                </button>
+            </div>
+            <div class="input-hint">
+                <span class="input-hint-left">
+                    <span class="dot-s" id="dot"></span>
+                    <span id="status">就绪</span>
+                </span>
+                <span class="input-hint-right">
+                    <kbd class="kbd-hint">Enter</kbd> 发送 &middot; <kbd class="kbd-hint">Shift+Enter</kbd> 换行
+                </span>
+            </div>
+        </div>
+    </div>
+</main>
+
+<aside class="rp shut" id="rp">
+    <div class="rp-h"><h3>推理过程</h3><button class="btn-i" id="btn-close-r"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+    <div class="rp-body" id="rp-body"></div>
+    <div class="rp-ws-header"><h3>工作区</h3><button class="btn-i" id="btn-ws-r" title="刷新"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg></button></div>
+    <div class="wm" id="wm"></div>
+</aside>
+</div>
+
+<!-- File Preview Modal -->
+<div class="modal-bg" id="modal-preview">
+    <div class="modal-box" style="width:700px;max-width:90vw;max-height:85vh;display:flex;flex-direction:column">
+        <div class="modal-h"><span style="font-size:13px;font-weight:600;font-family:var(--fm)" id="preview-name">文件预览</span><button class="btn-i" onclick="NA.modal.hide('modal-preview')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+        <div id="preview-content" style="flex:1;overflow-y:auto;padding:16px 20px;font-size:13px;line-height:1.7;min-height:200px;max-height:65vh"></div>
+        <div class="modal-f"><button class="btn btn-g" id="btn-preview-dl"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> 下载</button><button class="btn btn-p" onclick="NA.modal.hide('modal-preview')">关闭</button></div>
+    </div>
+</div>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github-dark.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+<script src="/static/common.js"></script>
+<script>NA._initMarked();</script>
+<script src="/static/chat.js"></script>
+</body>
+</html>

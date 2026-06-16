@@ -1,0 +1,206 @@
+/* =============================================
+   Messages Wrapper (mw) - Chat content area
+   Professional scroll, spacing, layout
+   ============================================= */
+
+/* ---- Messages Wrapper ---- */
+.mw {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: relative;
+    scroll-behavior: smooth;
+}
+
+/* Custom scrollbar for messages */
+.mw::-webkit-scrollbar {
+    width: 6px;
+}
+
+.mw::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.mw::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.08);
+    border-radius: 3px;
+}
+
+.mw::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.15);
+}
+
+/* Scroll fade at top */
+.mw::before {
+    content: "";
+    position: sticky;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 20px;
+    background: linear-gradient(to bottom, var(--bg-raised), transparent);
+    z-index: 1;
+    pointer-events: none;
+    display: block;
+}
+
+/* ---- Messages Inner Container ---- */
+.ms {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 24px 24px 120px;
+}
+
+/* ---- Welcome Screen ---- */
+.welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 50vh;
+    text-align: center;
+    animation: welcomeFade 0.6s var(--ease);
+}
+
+@keyframes welcomeFade {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Logo — transparent PNG, no container */
+.welcome-logo {
+    width: 240px;
+    height: 240px;
+    margin-bottom: 32px;
+    animation: logoFloat 4s ease-in-out infinite;
+}
+
+@keyframes logoFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+.welcome-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.welcome-logo-fallback {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #818cf8, #2563eb);
+    border-radius: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 96px;
+    font-weight: 800;
+    color: #fff;
+}
+
+.welcome h1 {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    margin-bottom: 4px;
+    background: linear-gradient(135deg, #818cf8, #2563eb, #1d4ed8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.sub {
+    font-size: 13px;
+    color: var(--fg-3);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 36px;
+}
+
+/* Welcome Grid */
+.wg,
+.welcome-chips {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    max-width: 660px;
+    width: 100%;
+    margin-top: 8px;
+}
+
+.wc {
+    padding: 20px 14px 16px;
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--r-m);
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.25s var(--ease);
+    position: relative;
+    overflow: hidden;
+}
+
+.wc::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2.5px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-l));
+    transform: scaleX(0);
+    transition: transform 0.3s var(--ease);
+    transform-origin: left;
+}
+
+.wc:hover {
+    border-color: var(--accent-border);
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.07);
+    transform: translateY(-3px);
+}
+
+.wc:hover::before {
+    transform: scaleX(1);
+}
+
+.wi {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--r-s);
+    background: var(--accent-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    color: var(--accent);
+    transition: all 0.2s;
+}
+
+.wc:hover .wi {
+    background: var(--accent);
+    color: #fff;
+}
+
+.wi svg {
+    width: 16px;
+    height: 16px;
+}
+
+.wl {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 3px;
+    color: var(--fg);
+}
+
+.wd {
+    font-size: 11.5px;
+    color: var(--fg-2);
+    line-height: 1.45;
+}
+
+/* ---- Input Area ---- */
+/* All input-box styles are in input-box.css */

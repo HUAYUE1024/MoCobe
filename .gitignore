@@ -1,0 +1,72 @@
+# ---- Sensitive data ----
+data/providers.json
+data/users.db
+data/memory.db
+data/memory.db-shm
+data/memory.db-wal
+data/parameters.json
+data/reflections.jsonl
+data/evolution_log.jsonl
+data/evolution_hints.md
+data/experience/
+data/experience.json
+data/memory_knowledge/
+data/vectors/
+data/workspaces/
+data/skills/*.zip
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+*.whl
+
+# ---- Virtual environments ----
+venv/
+.venv/
+env/
+ENV/
+
+# ---- IDE ----
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.settings/
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# ---- Logs ----
+*.log
+logs/
+
+# ---- Environment ----
+.env
+.env.local
+.env.production
+
+# ---- Claude Code ----
+.claude/
+
+# ---- Generated docs ----
+MoCobe_Design_Specification.docx
+generate_design_doc.py
+package-lock.json
+
+# ---- Cleanup artifacts ----
+_cleanup/
+my-demo-blog/
+my_workspace/
+python-workspace/
+workspace/

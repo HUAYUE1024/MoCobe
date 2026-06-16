@@ -1,0 +1,117 @@
+/* =============================================
+   Design Tokens - 精细化设计变量
+   ============================================= */
+
+:root {
+    /* ---- 色彩系统 ---- */
+    /* 主背景 */
+    --bg:           #f8f9fb;
+    --bg-raised:    #ffffff;
+    --bg-sunken:    #f0f1f3;
+    --bg-code:      #18181b;
+    --bg-overlay:   rgba(0, 0, 0, 0.4);
+
+    /* 侧边栏 */
+    --sb:           #0f0f13;
+    --sb-hover:     #19191f;
+    --sb-active:    #222230;
+    --sb-border:    rgba(255, 255, 255, 0.04);
+
+    /* 文字 */
+    --fg:           #111114;
+    --fg-2:         #555560;
+    --fg-3:         #8c8c9a;
+    --fg-inv:       #f0f0f2;
+    --fg-sb:        #888890;
+    --fg-sb-h:      #d0d0d8;
+    --fg-sb-a:      #ffffff;
+
+    /* 主题色 */
+    --accent:       #2563eb;
+    --accent-h:     #1d4ed8;
+    --accent-l:     #818cf8;
+    --accent-bg:    #eff6ff;
+    --accent-glow:  rgba(37, 99, 235, 0.1);
+    --accent-border: rgba(37, 99, 235, 0.2);
+
+    /* 语义色 */
+    --ok:           #16a34a;
+    --ok-bg:        #f0fdf4;
+    --ok-border:    rgba(22, 163, 74, 0.15);
+    --warn:         #d97706;
+    --warn-bg:      #fffbeb;
+    --warn-border:  rgba(217, 119, 6, 0.15);
+    --err:          #dc2626;
+    --err-bg:       #fef2f2;
+    --err-border:   rgba(220, 38, 38, 0.15);
+    --purple:       #7c3aed;
+    --purple-bg:    #f5f3ff;
+
+    /* 边框 */
+    --border:       #e8e8ec;
+    --border-h:     #d0d0d8;
+    --border-light: #f0f0f2;
+
+    /* ---- 阴影 ---- */
+    --shadow-xs:    0 1px 2px rgba(0, 0, 0, 0.03);
+    --shadow-s:     0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
+    --shadow-m:     0 4px 12px rgba(0, 0, 0, 0.06);
+    --shadow-l:     0 12px 32px rgba(0, 0, 0, 0.1);
+    --shadow-xl:    0 20px 50px rgba(0, 0, 0, 0.15);
+    --shadow-glow:  0 0 0 3px var(--accent-glow);
+
+    /* ---- 圆角 ---- */
+    --r-xs:         4px;
+    --r-s:          6px;
+    --r-m:          10px;
+    --r-l:          14px;
+    --r-xl:         18px;
+    --r-2xl:        22px;
+    --r-full:       9999px;
+
+    /* ---- 字体 ---- */
+    --font:         "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    --mono:         "JetBrains Mono", "Fira Code", "SF Mono", "Consolas", "Liberation Mono", monospace;
+
+    /* ---- 间距 (8px grid) ---- */
+    --sp-1: 4px;
+    --sp-2: 8px;
+    --sp-3: 12px;
+    --sp-4: 16px;
+    --sp-5: 20px;
+    --sp-6: 24px;
+    --sp-8: 32px;
+
+    /* ---- 布局 ---- */
+    --sidebar-w:    272px;
+    --header-h:     52px;
+
+    /* ---- 动画 ---- */
+    --ease:         cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-out:     cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring:  cubic-bezier(0.34, 1.56, 0.64, 1);
+    --dur-fast:     0.12s;
+    --dur-normal:   0.2s;
+    --dur-slow:     0.35s;
+
+    /* ---- Backward-compatible aliases (used by sub-pages) ---- */
+    --bg-w:         var(--bg-raised);
+    --bg-s:         var(--bg-sunken);
+    --fg2:          var(--fg-2);
+    --fg3:          var(--fg-3);
+    --ac:           var(--accent);
+    --ac-s:         var(--accent-bg);
+    --ac-h:         var(--accent-h);
+    --bdr:          var(--border);
+    --bdr-h:        var(--border-h);
+    --f:            var(--font);
+    --fm:           var(--mono);
+    --hd-h:         var(--header-h);
+    --w:            var(--warn);
+    --w-s:          var(--warn-bg);
+    --sb-h:         var(--sb-hover);
+    --sb-a:         var(--sb-active);
+    --sh-s:         var(--shadow-s);
+    --sh-m:         var(--shadow-m);
+    --sh-l:         var(--shadow-l);
+}

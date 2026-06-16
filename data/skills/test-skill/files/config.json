@@ -1,0 +1,8 @@
+{
+    "project": "test-skill-demo",
+    "version": "1.0.0",
+    "settings": {
+        "debug": true,
+        "auto_save": true
+    }
+}

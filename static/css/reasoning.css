@@ -1,0 +1,629 @@
+/* =============================================
+   Reasoning Panel — 推理过程可视化
+   Standalone: no external dependencies beyond tokens.css
+   Design: Linear / Raycast inspired, zero overlap
+   ============================================= */
+
+
+/* =============================================
+   1. PANEL SHELL
+   ============================================= */
+
+.rp {
+    width: 336px;
+    min-width: 0;
+    flex: 0 0 336px;        /* fixed flex-basis */
+    height: 100vh;          /* explicit viewport height */
+    max-height: 100vh;      /* hard cap */
+    background: var(--bg-raised);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;       /* clips content */
+    transition: flex-basis var(--dur-slow) var(--ease), width var(--dur-slow) var(--ease);
+    position: relative;
+}
+
+.rp.shut {
+    width: 0;
+    flex-basis: 0;
+    min-width: 0;
+    border-left: none;
+    overflow: hidden;
+    padding: 0;
+}
+
+/* ---- Panel Header ---- */
+.rp-h {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    min-height: 44px;
+}
+
+.rp-h h3 {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--fg-2);
+    text-transform: uppercase;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+/* ---- Scrollable Body ---- */
+.rp-body {
+    flex: 1 1 0;
+    min-height: 0;          /* critical: allows flex shrink below content size */
+    overflow-y: auto;       /* the actual scrollbar */
+    overflow-x: hidden;
+    padding: 12px;
+    /* block layout — simpler, more reliable scroll */
+}
+
+/* Scrollbar */
+.rp-body::-webkit-scrollbar { width: 4px; }
+.rp-body::-webkit-scrollbar-track { background: transparent; }
+.rp-body::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.06);
+    border-radius: 2px;
+}
+.rp-body::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.12);
+}
+
+
+/* =============================================
+   2. STEP CARD — the core unit
+   ============================================= */
+
+.rs {
+    position: relative;
+    border-radius: var(--r-m);
+    border: 1px solid var(--border);
+    background: var(--bg-raised);
+    overflow: hidden;
+    margin-bottom: 8px;
+    animation: rsEnter var(--dur-normal) var(--ease);
+}
+
+.rs:last-child {
+    margin-bottom: 0;
+}
+
+@keyframes rsEnter {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Left accent bar — absolutely positioned, never overlaps content */
+.rs::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 3px;
+    border-radius: 3px 0 0 3px;
+    background: var(--border);
+    transition: background var(--dur-fast);
+}
+
+/* Type-specific accent colors */
+.rs.rt::before { background: var(--accent); }
+.rs.th::before { background: var(--purple); }
+.rs.pl::before { background: #6366f1; }
+.rs.rf::before { background: #f59e0b; }
+.rs.sa::before { background: #ef4444; }
+.rs.sm::before { background: #10b981; }
+.rs.tp::before { background: #8b5cf6; }
+.rs.st::before { background: #06b6d4; }
+.rs.tc::before { background: var(--warn); }
+.rs.tr::before { background: var(--ok); }
+.rs.er::before { background: var(--err); }
+
+
+/* =============================================
+   3. STEP HEADER — number + title + badge
+   ============================================= */
+
+.rs-h {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px 9px 14px;  /* extra left padding for accent bar */
+    font-size: 11.5px;
+    cursor: default;
+    min-height: 34px;
+}
+
+/* Step number circle */
+.rs-n {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+    color: #fff;
+    line-height: 1;
+}
+
+/* Type-specific number backgrounds */
+.rs.rt .rs-n { background: var(--accent); }
+.rs.th .rs-n { background: var(--purple); }
+.rs.pl .rs-n { background: #6366f1; }
+.rs.rf .rs-n { background: #f59e0b; }
+.rs.sa .rs-n { background: #ef4444; }
+.rs.sm .rs-n { background: #10b981; }
+.rs.tp .rs-n { background: #8b5cf6; }
+.rs.st .rs-n { background: #06b6d4; }
+.rs.tc .rs-n { background: var(--warn); }
+.rs.tr .rs-n { background: var(--ok); }
+.rs.er .rs-n { background: var(--err); }
+
+/* Step title */
+.rs-t {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--fg);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Badge (right side) */
+.rs .badge {
+    flex-shrink: 0;
+    max-width: 120px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: var(--r-full);
+    font-weight: 500;
+}
+
+/* Badge color overrides per type */
+.rs.rt .badge { background: var(--accent-bg); color: var(--accent); }
+.rs.pl .badge { background: #eef2ff; color: #6366f1; }
+.rs.rf .badge { background: #fffbeb; color: #f59e0b; }
+.rs.sa .badge { background: #fef2f2; color: #ef4444; }
+.rs.sm .badge { background: #ecfdf5; color: #10b981; }
+.rs.tp .badge { background: #f5f3ff; color: #8b5cf6; }
+.rs.st .badge { background: #ecfeff; color: #06b6d4; }
+.rs.tc .badge { background: var(--warn-bg); color: var(--warn); }
+.rs.er .badge { background: var(--err-bg); color: var(--err); }
+
+
+/* =============================================
+   4. STEP BODY — content area
+   ============================================= */
+
+.rs-b {
+    padding: 8px 14px 12px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--fg-2);
+    word-break: break-word;
+    overflow-wrap: break-word;
+}
+
+/* Separator between header and body for plan/reflection/summary */
+.rs.pl .rs-b,
+.rs.rf .rs-b,
+.rs.sm .rs-b {
+    border-top: 1px dashed var(--border-light);
+    padding-top: 10px;
+    margin-top: 0;
+}
+
+/* Paragraphs */
+.rs-b p {
+    margin: 3px 0;
+}
+.rs-b p:first-child { margin-top: 0; }
+.rs-b p:last-child  { margin-bottom: 0; }
+
+/* Inline code */
+.rs-b code {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    background: var(--bg-sunken);
+    padding: 1px 5px;
+    border-radius: 3px;
+    word-break: break-all;
+}
+
+/* Lists */
+.rs-b ul, .rs-b ol {
+    margin: 4px 0;
+    padding-left: 16px;
+}
+.rs-b li {
+    margin: 2px 0;
+    padding-left: 2px;
+}
+
+/* Strong text */
+.rs-b strong {
+    font-weight: 600;
+    color: var(--fg);
+}
+
+
+/* =============================================
+   5. ROUTING — agent assignment
+   ============================================= */
+
+.rs-agent {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 600;
+    color: var(--accent);
+    font-size: 12px;
+}
+
+
+/* =============================================
+   6. TOOL RESULT STATES
+   ============================================= */
+
+/* Success */
+.rs-ok {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 0;
+    font-size: 11.5px;
+    color: var(--ok);
+    font-weight: 500;
+}
+
+/* Error */
+.rs-err {
+    padding: 8px 10px;
+    background: var(--err-bg);
+    border: 1px solid var(--err-border);
+    border-radius: var(--r-s);
+    font-size: 11px;
+    color: var(--err);
+    font-family: var(--mono);
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 120px;
+    overflow-y: auto;
+    line-height: 1.5;
+}
+
+/* Output / code block */
+.rs-out {
+    margin-top: 6px;
+    padding: 8px 10px;
+    background: var(--bg-code, #18181b);
+    border-radius: var(--r-s);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.55;
+    color: #d4d4dc;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 160px;
+    overflow-y: auto;
+}
+
+.rs-out::-webkit-scrollbar { width: 3px; }
+.rs-out::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+}
+
+/* Code block variant */
+.rs-code {
+    display: block;
+    margin-top: 4px;
+    padding: 8px 10px;
+    background: var(--bg-code, #18181b);
+    border-radius: var(--r-s);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.5;
+    color: #d4d4dc;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 160px;
+    overflow-y: auto;
+}
+
+.rs-code code {
+    background: none;
+    padding: 0;
+    font-size: inherit;
+    color: inherit;
+}
+
+
+/* =============================================
+   7. DIRECTORY LISTING
+   ============================================= */
+
+.rs-dir {
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    font-size: 11px;
+}
+
+.rs-di {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 0;
+    min-width: 0;
+}
+
+.rs-di svg {
+    flex-shrink: 0;
+    color: var(--fg-3);
+    width: 12px;
+    height: 12px;
+}
+
+.rs-di.is-d svg {
+    color: var(--accent);
+}
+
+/* Name — truncate, never overlap */
+.rs-di span:not(.rs-ds) {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.rs-ds {
+    flex-shrink: 0;
+    color: var(--fg-3);
+    font-size: 10px;
+    font-family: var(--mono);
+    margin-left: auto;
+    padding-left: 8px;
+}
+
+
+/* =============================================
+   8. FILE LINKS & DOWNLOAD BUTTONS
+   ============================================= */
+
+.rs-files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.rs-file {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    background: var(--bg-sunken);
+    border: 1px solid var(--border);
+    border-radius: var(--r-s);
+    font-size: 11px;
+    color: var(--fg-2);
+    font-weight: 500;
+    font-family: var(--mono);
+    cursor: pointer;
+    transition:
+        background   var(--dur-fast),
+        border-color var(--dur-fast),
+        color        var(--dur-fast);
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.rs-file:hover {
+    background: var(--accent-bg);
+    border-color: var(--accent-border);
+    color: var(--accent);
+}
+
+.rs-file svg {
+    flex-shrink: 0;
+    width: 12px;
+    height: 12px;
+}
+
+/* Download button variant */
+.rs-dl {
+    background: var(--accent-bg);
+    color: var(--accent);
+    border-color: var(--accent-border);
+}
+
+.rs-dl:hover {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+}
+
+
+/* =============================================
+   9. EXECUTION SUMMARY (final card)
+   ============================================= */
+
+.rs-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 12px;
+    font-size: 11px;
+    color: var(--fg-2);
+    padding: 2px 0;
+}
+
+.rs-stats strong {
+    font-weight: 600;
+    color: var(--fg);
+}
+
+.rs-stats .stat-ok { color: var(--ok); }
+.rs-stats .stat-err { color: var(--err); }
+
+
+/* =============================================
+   10. WORKSPACE MINI PANEL (bottom section)
+   ============================================= */
+
+.rp-ws-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+}
+
+.rp-ws-header h3 {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--fg-2);
+    text-transform: uppercase;
+    margin: 0;
+}
+
+.wm {
+    flex: 0 1 180px;        /* max 180px, can shrink */
+    min-height: 60px;       /* always show at least a few items */
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 4px 8px;
+}
+
+.wm::-webkit-scrollbar { width: 4px; }
+.wm::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.06);
+    border-radius: 2px;
+}
+
+.wm-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: var(--r-s);
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: background var(--dur-fast);
+    min-width: 0;
+}
+
+.wm-item:hover {
+    background: var(--bg-sunken);
+}
+
+.wm-item .wi {
+    width: 14px;
+    height: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--fg-3);
+}
+
+.wm-item.is-d .wi {
+    color: var(--accent);
+}
+
+.wm-item .wn {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.wm-item.is-d .wn {
+    font-weight: 500;
+}
+
+.wm-item .ws {
+    flex-shrink: 0;
+    font-size: 10px;
+    color: var(--fg-3);
+    font-family: var(--mono);
+    padding-left: 6px;
+}
+
+/* Empty state */
+.wm-empty {
+    padding: 20px 12px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--fg-3);
+}
+
+
+/* =============================================
+   11. LEGACY ALIASES (backward compat)
+   ============================================= */
+
+.reason-panel         { display: contents; }
+.reason-panel.shut .rp { width: 0; }
+.reason-header        { display: contents; }
+.reason-body          { display: contents; }
+.reason-step          { display: contents; }
+.step-head            { display: contents; }
+.step-num             { display: contents; }
+.step-title           { display: contents; }
+.step-badge           { display: contents; }
+.step-body            { display: contents; }
+.agent-tag            { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; background: var(--accent-bg); color: var(--accent); border-radius: var(--r-full); font-size: 11px; font-weight: 500; }
+
+/* Think content (legacy) */
+.think-content           { color: var(--fg-2); font-size: 12px; line-height: 1.5; }
+.think-content p         { margin: 2px 0; }
+.think-content code      { font-family: var(--mono); font-size: 11px; background: var(--bg-sunken); padding: 1px 4px; border-radius: 3px; }
+
+
+/* =============================================
+   12. RESPONSIVE
+   ============================================= */
+
+@media (max-width: 1100px) {
+    .rp { width: 280px; }
+}
+
+@media (max-width: 900px) {
+    .rp { display: none; }
+}
+
+
+/* =============================================
+   13. REDUCED MOTION
+   ============================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .rs { animation-duration: 0.01ms; }
+    .rp { transition-duration: 0.01ms; }
+}

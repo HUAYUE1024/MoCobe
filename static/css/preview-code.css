@@ -1,0 +1,366 @@
+/* =============================================
+   Code File Preview — IDE-style rendering
+   For .py .js .ts .html .css .json .go .rs etc.
+   ============================================= */
+
+/* ---- Code Preview Container ---- */
+.code-preview {
+    margin: 0 -4px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #0d1117;
+    border: 1px solid #21262d;
+    box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.03),
+        0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+/* ---- File Header ---- */
+.code-preview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0;
+    background: #161b22;
+    border-bottom: 1px solid #21262d;
+}
+
+.code-preview-tabs {
+    display: flex;
+    align-items: center;
+    gap: 0;
+}
+
+.code-preview-tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 16px;
+    font-size: 12px;
+    font-family: var(--font);
+    color: #e6edf3;
+    background: #0d1117;
+    border-right: 1px solid #21262d;
+    border-bottom: 2px solid #f78166;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.code-preview-tab svg {
+    flex-shrink: 0;
+    opacity: 0.7;
+}
+
+.code-preview-tab .file-ext {
+    font-size: 10px;
+    color: #8b949e;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-left: 2px;
+}
+
+.code-preview-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 10px;
+}
+
+.code-preview-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    background: none;
+    border: none;
+    color: #8b949e;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.code-preview-btn:hover {
+    color: #e6edf3;
+    background: #21262d;
+}
+
+.code-preview-btn.copied {
+    color: #3fb950;
+}
+
+/* ---- Gutter + Code Area ---- */
+.code-preview-body {
+    display: flex;
+    overflow-x: auto;
+    min-height: 0;
+}
+
+.code-preview-body::-webkit-scrollbar {
+    height: 6px;
+    width: 6px;
+}
+.code-preview-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+.code-preview-body::-webkit-scrollbar-thumb {
+    background: #30363d;
+    border-radius: 3px;
+}
+.code-preview-body::-webkit-scrollbar-thumb:hover {
+    background: #484f58;
+}
+.code-preview-body::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+/* ---- Line Numbers Gutter ---- */
+.code-preview-gutter {
+    flex-shrink: 0;
+    padding: 16px 0;
+    background: #0d1117;
+    border-right: 1px solid #21262d;
+    user-select: none;
+    text-align: right;
+    min-width: 48px;
+}
+
+.code-preview-gutter .line-num {
+    display: block;
+    padding: 0 12px 0 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.7;
+    color: #484f58;
+    transition: color 0.1s;
+}
+
+.code-preview-gutter .line-num:hover {
+    color: #8b949e;
+}
+
+/* ---- Code Content ---- */
+.code-preview-code {
+    flex: 1;
+    min-width: 0;
+    padding: 16px 20px;
+    overflow-x: visible;
+}
+
+.code-preview-code pre {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    overflow: visible;
+}
+
+.code-preview-code code {
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.7;
+    color: #e6edf3;
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+    white-space: pre;
+    tab-size: 4;
+    -moz-tab-size: 4;
+}
+
+/* ---- Footer (line/col info) ---- */
+.code-preview-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 14px;
+    background: #161b22;
+    border-top: 1px solid #21262d;
+    font-size: 11px;
+    color: #484f58;
+    font-family: var(--mono);
+}
+
+.code-preview-foot .fp-left,
+.code-preview-foot .fp-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.code-preview-foot .fp-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+
+/* =============================================
+   Syntax Theme — GitHub Dark (inline, no CDN)
+   ============================================= */
+
+.code-preview-code .hljs {
+    background: transparent;
+    color: #e6edf3;
+}
+
+/* Keywords & control flow */
+.code-preview-code .hljs-keyword,
+.code-preview-code .hljs-selector-tag,
+.code-preview-code .hljs-type {
+    color: #ff7b72;
+}
+
+/* Strings */
+.code-preview-code .hljs-string,
+.code-preview-code .hljs-template-tag,
+.code-preview-code .hljs-template-variable {
+    color: #a5d6ff;
+}
+
+/* Numbers */
+.code-preview-code .hljs-number,
+.code-preview-code .hljs-literal {
+    color: #79c0ff;
+}
+
+/* Comments */
+.code-preview-code .hljs-comment,
+.code-preview-code .hljs-quote {
+    color: #8b949e;
+    font-style: italic;
+}
+
+/* Functions / methods */
+.code-preview-code .hljs-function,
+.code-preview-code .hljs-title {
+    color: #d2a8ff;
+}
+
+/* Classes / types / built-ins */
+.code-preview-code .hljs-class .hljs-title,
+.code-preview-code .hljs-built_in {
+    color: #ffa657;
+}
+
+/* Parameters */
+.code-preview-code .hljs-params {
+    color: #e6edf3;
+}
+
+/* Variables */
+.code-preview-code .hljs-variable,
+.code-preview-code .hljs-attr {
+    color: #ffa657;
+}
+
+/* Properties */
+.code-preview-code .hljs-property {
+    color: #79c0ff;
+}
+
+/* Operators */
+.code-preview-code .hljs-operator,
+.code-preview-code .hljs-punctuation {
+    color: #8b949e;
+}
+
+/* Tags (HTML) */
+.code-preview-code .hljs-tag {
+    color: #7ee787;
+}
+
+.code-preview-code .hljs-name {
+    color: #7ee787;
+}
+
+.code-preview-code .hljs-attribute {
+    color: #d2a8ff;
+}
+
+/* Regexp / links */
+.code-preview-code .hljs-regexp,
+.code-preview-code .hljs-link {
+    color: #a5d6ff;
+}
+
+/* Meta / decorators */
+.code-preview-code .hljs-meta {
+    color: #8b949e;
+}
+
+/* Additions / deletions (diff) */
+.code-preview-code .hljs-addition {
+    color: #aff5b4;
+    background: #033a16;
+}
+
+.code-preview-code .hljs-deletion {
+    color: #ffdcd7;
+    background: #67060c;
+}
+
+/* Section */
+.code-preview-code .hljs-section {
+    color: #1f6feb;
+    font-weight: 600;
+}
+
+/* Selector (CSS) */
+.code-preview-code .hljs-selector-class,
+.code-preview-code .hljs-selector-id {
+    color: #79c0ff;
+}
+
+/* Doctag (Python docstring, etc.) */
+.code-preview-code .hljs-doctag {
+    color: #ff7b72;
+}
+
+/* Strong / emphasis */
+.code-preview-code .hljs-strong {
+    font-weight: 700;
+    color: #e6edf3;
+}
+
+.code-preview-code .hljs-emphasis {
+    font-style: italic;
+    color: #e6edf3;
+}
+
+
+/* =============================================
+   Language-specific icon colors
+   ============================================= */
+
+.code-preview-tab[data-lang="python"]   svg { color: #3572A5; }
+.code-preview-tab[data-lang="js"]       svg { color: #f1e05a; }
+.code-preview-tab[data-lang="ts"]       svg { color: #3178c6; }
+.code-preview-tab[data-lang="html"]     svg { color: #e34c26; }
+.code-preview-tab[data-lang="css"]      svg { color: #563d7c; }
+.code-preview-tab[data-lang="json"]     svg { color: #40b5a4; }
+.code-preview-tab[data-lang="go"]       svg { color: #00add8; }
+.code-preview-tab[data-lang="rust"]     svg { color: #dea584; }
+.code-preview-tab[data-lang="java"]     svg { color: #b07219; }
+.code-preview-tab[data-lang="sh"]       svg { color: #89e051; }
+.code-preview-tab[data-lang="sql"]      svg { color: #e38c00; }
+.code-preview-tab[data-lang="md"]       svg { color: #8b949e; }
+
+
+/* =============================================
+   Responsive
+   ============================================= */
+
+@media (max-width: 768px) {
+    .code-preview-gutter { min-width: 36px; }
+    .code-preview-gutter .line-num { padding: 0 8px; font-size: 11px; }
+    .code-preview-code { padding: 12px 14px; }
+    .code-preview-code code { font-size: 12px; }
+    .code-preview-foot { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .code-preview * { transition-duration: 0.01ms !important; }
+}

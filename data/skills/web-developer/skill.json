@@ -1,0 +1,13 @@
+{
+  "name": "web-developer",
+  "version": "1.0.0",
+  "description": "Full-stack web development expert with knowledge of modern frameworks and best practices",
+  "author": "MoCobe",
+  "category": "development",
+  "tags": ["web", "frontend", "backend", "react", "vue", "node", "python"],
+  "enabled": true,
+  "variables": {
+    "preferred_framework": "react",
+    "css_approach": "tailwind"
+  }
+}

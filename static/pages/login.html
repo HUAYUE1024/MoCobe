@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MoCobe - 登录</title>
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/base.css">
+<link rel="stylesheet" href="/static/css/auth.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23818cf8'/><stop offset='100%' stop-color='%232563eb'/></linearGradient></defs><rect width='32' height='32' rx='8' fill='url(%23g)'/><text x='16' y='22' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold' font-size='16'>M</text></svg>">
+</head>
+<body class="auth-body">
+<div class="auth-page">
+    <div class="auth-bg"><div class="auth-bg-noise"></div></div>
+    <div class="auth-card">
+        <div class="auth-logo">
+            <img src="/static/img/logo.png" alt="MoCobe" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="auth-logo-fallback" style="display:none">M</div>
+        </div>
+
+        <div class="auth-tabs">
+            <button class="auth-tab active" data-tab="login">登录</button>
+            <button class="auth-tab" data-tab="register">注册</button>
+        </div>
+
+        <div class="auth-error" id="auth-error"></div>
+
+        <!-- Login Form -->
+        <form class="auth-form" id="form-login" autocomplete="on">
+            <div class="auth-field">
+                <label>用户名</label>
+                <input type="text" id="login-user" placeholder="输入用户名" autocomplete="username" required>
+            </div>
+            <div class="auth-field">
+                <label>密码</label>
+                <input type="password" id="login-pass" placeholder="输入密码" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="auth-submit" id="btn-login">登录</button>
+        </form>
+
+        <!-- Register Form -->
+        <form class="auth-form" id="form-register" style="display:none" autocomplete="on">
+            <div class="auth-field">
+                <label>用户名</label>
+                <input type="text" id="reg-user" placeholder="选择一个用户名" autocomplete="username" required>
+            </div>
+            <div class="auth-field">
+                <label>邮箱 <span style="color:rgba(255,255,255,0.2)">(可选)</span></label>
+                <input type="email" id="reg-email" placeholder="your@email.com" autocomplete="email">
+            </div>
+            <div class="auth-field">
+                <label>密码</label>
+                <input type="password" id="reg-pass" placeholder="至少4个字符" autocomplete="new-password" required>
+            </div>
+            <div class="auth-field">
+                <label>确认密码</label>
+                <input type="password" id="reg-pass2" placeholder="再次输入密码" autocomplete="new-password" required>
+            </div>
+            <button type="submit" class="auth-submit" id="btn-register">创建账号</button>
+        </form>
+
+    </div>
+</div>
+<script src="/static/common.js"></script>
+<script>
+(function(){
+    var $ = function(s){return document.querySelector(s)};
+    var $$ = function(s){return Array.from(document.querySelectorAll(s))};
+    var errEl = $('#auth-error');
+
+    function showError(msg) {
+        errEl.textContent = msg;
+        errEl.classList.add('show');
+    }
+    function hideError() { errEl.classList.remove('show'); }
+
+    // Tab switching
+    $$('.auth-tab').forEach(function(tab) {
+        tab.addEventListener('click', function() {
+            $$('.auth-tab').forEach(function(t){t.classList.remove('active')});
+            tab.classList.add('active');
+            hideError();
+            var name = tab.dataset.tab;
+            if (name === 'login') {
+                $('#form-login').style.display = '';
+                $('#form-register').style.display = 'none';
+            } else {
+                $('#form-login').style.display = 'none';
+                $('#form-register').style.display = '';
+            }
+        });
+    });
+
+    // Login
+    $('#form-login').addEventListener('submit', function(e) {
+        e.preventDefault();
+        hideError();
+        var user = $('#login-user').value.trim();
+        var pass = $('#login-pass').value;
+        if (!user || !pass) { showError('请填写用户名和密码'); return; }
+        var btn = $('#btn-login'); btn.disabled = true; btn.textContent = '登录中...';
+        NA.api('/api/auth/login', {method:'POST', body:{username:user, password:pass}})
+            .then(function(d) {
+                if (d.success) { window.location.href = '/'; }
+                else { showError(d.error || '登录失败'); }
+            })
+            .catch(function(e) { showError(e.message || '登录失败'); })
+            .finally(function() { btn.disabled = false; btn.textContent = '登录'; });
+    });
+
+    // Register
+    $('#form-register').addEventListener('submit', function(e) {
+        e.preventDefault();
+        hideError();
+        var user = $('#reg-user').value.trim();
+        var email = $('#reg-email').value.trim();
+        var pass = $('#reg-pass').value;
+        var pass2 = $('#reg-pass2').value;
+        if (!user || !pass) { showError('请填写用户名和密码'); return; }
+        if (pass !== pass2) { showError('两次输入的密码不一致'); return; }
+        if (pass.length < 4) { showError('密码至少4个字符'); return; }
+        var btn = $('#btn-register'); btn.disabled = true; btn.textContent = '注册中...';
+        NA.api('/api/auth/register', {method:'POST', body:{username:user, password:pass, email:email || undefined}})
+            .then(function(d) {
+                if (d.success) { window.location.href = '/'; }
+                else { showError(d.error || '注册失败'); }
+            })
+            .catch(function(e) { showError(e.message || '注册失败'); })
+            .finally(function() { btn.disabled = false; btn.textContent = '创建账号'; });
+    });
+
+    // Enter key
+    $('#login-pass').addEventListener('keydown', function(e) { if(e.key==='Enter') $('#form-login').dispatchEvent(new Event('submit')); });
+    $('#reg-pass2').addEventListener('keydown', function(e) { if(e.key==='Enter') $('#form-register').dispatchEvent(new Event('submit')); });
+})();
+</script>
+</body>
+</html>

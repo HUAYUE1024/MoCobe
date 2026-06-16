@@ -1,0 +1,757 @@
+/* =============================================
+   Input Box — Chat Input System
+   Top-tier design: Vercel / Linear / Raycast aesthetic
+   ============================================= */
+
+/* ---- Input Area: bottom-anchored floating layer ---- */
+.input-area {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 0 24px 20px;
+    pointer-events: none;
+    z-index: 10;
+}
+
+/* Gradient fade: blends input into message scroll */
+.input-area::before {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 96px;
+    background: linear-gradient(to top, var(--bg-raised) 0%, var(--bg-raised) 35%, transparent 100%);
+    pointer-events: none;
+    z-index: -1;
+}
+
+.input-area > * {
+    pointer-events: auto;
+}
+
+/* ---- Wrap: centered content column ---- */
+.input-wrap {
+    max-width: 780px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+/* ---- Input Box: the main pill container ---- */
+.input-box {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    background: var(--bg-raised);
+    border: 1.5px solid var(--border);
+    border-radius: var(--r-xl);
+    padding: 6px 6px 6px 6px;
+    transition:
+        border-color var(--dur-normal) var(--ease),
+        box-shadow   var(--dur-normal) var(--ease),
+        background   var(--dur-normal) var(--ease);
+    box-shadow:
+        0 0 0 0 transparent,
+        var(--shadow-s);
+}
+
+/* Subtle inner glow */
+.input-box::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--dur-normal) var(--ease);
+    box-shadow: inset 0 0 12px rgba(37, 99, 235, 0.04);
+}
+
+/* ---- Focus State: elevated, glowing ---- */
+.input-box:focus-within {
+    border-color: var(--accent);
+    background: var(--bg-raised);
+    box-shadow:
+        0 0 0 3px var(--accent-glow),
+        0 4px 16px rgba(37, 99, 235, 0.06),
+        var(--shadow-m);
+}
+
+.input-box:focus-within::after {
+    opacity: 1;
+}
+
+/* ---- Toolbar (left side: attach, etc.) ---- */
+.input-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+    padding-bottom: 2px;
+}
+
+.input-tool {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    border-radius: var(--r-m);
+    color: var(--fg-3);
+    cursor: pointer;
+    transition:
+        color     var(--dur-fast) var(--ease),
+        background var(--dur-fast) var(--ease),
+        transform  var(--dur-fast) var(--ease-spring);
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+}
+
+.input-tool::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0;
+    transition: opacity var(--dur-fast);
+}
+
+.input-tool:hover {
+    color: var(--fg-2);
+    background: var(--bg-sunken);
+}
+
+.input-tool:hover::before {
+    opacity: 0.04;
+}
+
+.input-tool:active {
+    transform: scale(0.92);
+    color: var(--accent);
+}
+
+.input-tool svg {
+    width: 16px;
+    height: 16px;
+    position: relative;
+    z-index: 1;
+}
+
+/* ---- Textarea: the core input ---- */
+#msg-input {
+    flex: 1;
+    border: none;
+    background: none;
+    resize: none;
+    font-family: var(--font);
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--fg);
+    outline: none;
+    max-height: 140px;
+    min-height: 36px;
+    padding: 6px 4px;
+    overflow-y: auto;
+    caret-color: var(--accent);
+    word-break: break-word;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+#msg-input::placeholder {
+    color: var(--fg-3);
+    font-weight: 400;
+    opacity: 1;
+    transition: color var(--dur-fast);
+}
+
+#msg-input:focus::placeholder {
+    color: var(--border-h);
+}
+
+/* Textarea scrollbar */
+#msg-input::-webkit-scrollbar {
+    width: 4px;
+}
+#msg-input::-webkit-scrollbar-track {
+    background: transparent;
+}
+#msg-input::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.08);
+    border-radius: 2px;
+}
+#msg-input::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.15);
+}
+
+/* ---- Send Button ---- */
+.btn-send {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent);
+    border: none;
+    border-radius: var(--r-m);
+    color: #fff;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+        background  var(--dur-fast) var(--ease),
+        transform   var(--dur-fast) var(--ease-spring),
+        box-shadow  var(--dur-fast) var(--ease),
+        opacity     var(--dur-fast) var(--ease);
+    box-shadow:
+        0 1px 3px rgba(37, 99, 235, 0.2),
+        0 1px 2px rgba(37, 99, 235, 0.12);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Shine overlay on hover */
+.btn-send::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity var(--dur-fast);
+}
+
+/* Ripple ring */
+.btn-send::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    border: 2px solid var(--accent);
+    opacity: 0;
+    transform: scale(0.8);
+    transition:
+        opacity  var(--dur-normal) var(--ease),
+        transform var(--dur-normal) var(--ease-spring);
+}
+
+.btn-send:hover {
+    background: var(--accent-h);
+    transform: scale(1.05);
+    box-shadow:
+        0 4px 14px rgba(37, 99, 235, 0.28),
+        0 2px 6px rgba(37, 99, 235, 0.15);
+}
+
+.btn-send:hover::before {
+    opacity: 1;
+}
+
+.btn-send:hover::after {
+    opacity: 0.15;
+    transform: scale(1);
+}
+
+.btn-send:active {
+    transform: scale(0.94);
+    box-shadow:
+        0 1px 4px rgba(37, 99, 235, 0.2);
+    transition-duration: 0.06s;
+}
+
+.btn-send svg {
+    width: 16px;
+    height: 16px;
+    position: relative;
+    z-index: 1;
+    transition: transform var(--dur-fast) var(--ease);
+}
+
+.btn-send:hover svg {
+    transform: translate(0.5px, -0.5px);
+}
+
+/* Disabled state */
+.btn-send:disabled {
+    opacity: 0.3;
+    cursor: default;
+    transform: none !important;
+    box-shadow: none !important;
+    background: var(--fg-3);
+}
+
+.btn-send:disabled::before,
+.btn-send:disabled::after {
+    display: none;
+}
+
+/* ---- Hint Bar: status + shortcuts ---- */
+.input-hint {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 0 8px;
+    font-size: 11px;
+    color: var(--fg-3);
+    line-height: 1;
+    min-height: 18px;
+    user-select: none;
+}
+
+.input-hint-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.input-hint-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--border-h);
+    transition: opacity var(--dur-fast);
+}
+
+/* Hide shortcut hints when input is focused (less clutter) */
+.input-box:focus-within ~ .input-hint .input-hint-right {
+    opacity: 0.4;
+}
+
+/* ---- Keyboard Hint Badges ---- */
+.kbd-hint {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 16px;
+    padding: 0 4px;
+    font-family: var(--font);
+    font-size: 9.5px;
+    font-weight: 500;
+    color: var(--fg-3);
+    background: var(--bg-sunken);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    line-height: 1;
+    box-shadow: 0 1px 0 var(--border);
+}
+
+/* ---- Status Dot ---- */
+.dot-s {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ok);
+    flex-shrink: 0;
+    transition: background var(--dur-fast);
+    box-shadow: 0 0 0 0 transparent;
+}
+
+.dot-s.busy {
+    background: var(--warn);
+    animation: dotPulse 2s var(--ease) infinite;
+}
+
+@keyframes dotPulse {
+    0%, 100% {
+        opacity: 1;
+        box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.3);
+    }
+    50% {
+        opacity: 0.6;
+        box-shadow: 0 0 0 4px rgba(217, 119, 6, 0);
+    }
+}
+
+/* ---- Image / Attachment Preview Strip ---- */
+.img-strip {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+    animation: stripEnter var(--dur-normal) var(--ease);
+}
+
+.img-strip:empty {
+    display: none;
+    margin: 0;
+}
+
+@keyframes stripEnter {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.img-t {
+    width: 56px;
+    height: 56px;
+    border-radius: var(--r-s);
+    overflow: hidden;
+    position: relative;
+    border: 1.5px solid var(--border);
+    transition:
+        border-color var(--dur-fast),
+        box-shadow   var(--dur-fast),
+        transform    var(--dur-fast) var(--ease-spring);
+    cursor: default;
+    background: var(--bg-sunken);
+}
+
+.img-t:hover {
+    border-color: var(--accent-border);
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08);
+    transform: translateY(-1px);
+}
+
+.img-t img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Remove button on attachment */
+.img-t .rm {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 16px;
+    height: 16px;
+    background: var(--err);
+    color: #fff;
+    border: 2px solid var(--bg-raised);
+    border-radius: 50%;
+    font-size: 9px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transform: scale(0.7);
+    transition:
+        opacity   var(--dur-fast),
+        transform var(--dur-fast) var(--ease-spring);
+    z-index: 2;
+    line-height: 1;
+}
+
+.img-t:hover .rm {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.img-t .rm:hover {
+    background: #b91c1c;
+    transform: scale(1.1);
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 768px) {
+    .input-area {
+        padding: 0 12px 14px;
+    }
+    .input-box {
+        padding: 5px 5px 5px 5px;
+        border-radius: var(--r-l);
+    }
+    #msg-input {
+        font-size: 14px;
+        min-height: 32px;
+    }
+    .btn-send {
+        width: 34px;
+        height: 34px;
+    }
+    .input-hint-right {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .input-area {
+        padding: 0 8px 10px;
+    }
+    .input-tool {
+        width: 30px;
+        height: 30px;
+    }
+    .btn-send {
+        width: 32px;
+        height: 32px;
+        border-radius: var(--r-s);
+    }
+}
+
+/* ---- Slash Command Popup ---- */
+.slash-popup {
+    display: none;
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    right: 0;
+    margin-bottom: 6px;
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--r-m);
+    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.12);
+    max-height: 280px;
+    overflow-y: auto;
+    z-index: 100;
+    animation: slashSlideUp 0.15s var(--ease);
+}
+
+@keyframes slashSlideUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.slash-popup.open {
+    display: block;
+}
+
+.slash-header {
+    padding: 8px 12px 6px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--fg-3);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.slash-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: background 0.1s;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.slash-item:last-child {
+    border-bottom: none;
+}
+
+.slash-item:hover,
+.slash-item.active {
+    background: var(--accent-bg);
+}
+
+.slash-item .si-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--r-s);
+    background: var(--bg-sunken);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--accent);
+    font-size: 14px;
+    transition: all 0.15s;
+}
+
+.slash-item:hover .si-icon,
+.slash-item.active .si-icon {
+    background: var(--accent);
+    color: #fff;
+}
+
+.slash-item .si-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.slash-item .si-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--fg);
+    margin-bottom: 2px;
+}
+
+.slash-item .si-desc {
+    font-size: 11px;
+    color: var(--fg-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.slash-item .si-cat {
+    font-size: 10px;
+    color: var(--fg-3);
+    background: var(--bg-sunken);
+    padding: 1px 6px;
+    border-radius: var(--r-full);
+    flex-shrink: 0;
+}
+
+/* ---- Agent Question + Options ---- */
+.m-question {
+    margin: 8px 0;
+    padding: 12px 14px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent-border);
+    border-radius: var(--r-m);
+    animation: fadeUp 0.2s var(--ease);
+}
+
+.m-question-text {
+    font-size: 13px;
+    color: var(--fg);
+    margin-bottom: 10px;
+    line-height: 1.5;
+    font-weight: 500;
+}
+
+.m-question-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.m-qopt {
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: var(--font);
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--r-full);
+    color: var(--fg-2);
+    cursor: pointer;
+    transition: all 0.15s var(--ease);
+    white-space: nowrap;
+}
+
+.m-qopt:hover {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.2);
+}
+
+.m-qopt:active {
+    transform: scale(0.96);
+}
+
+.m-qopt.selected {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    pointer-events: none;
+}
+
+.m-qanswer {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--fg-3);
+    font-style: italic;
+}
+
+/* ---- Stop Button (replaces send during streaming) ---- */
+.btn-stop {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--err);
+    border: none;
+    border-radius: var(--r-m);
+    color: #fff;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s var(--ease);
+    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.2);
+}
+
+.btn-stop:hover {
+    background: #b91c1c;
+    transform: scale(1.05);
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.3);
+}
+
+.btn-stop:active {
+    transform: scale(0.92);
+}
+
+/* ---- Retry Button (on assistant messages) ---- */
+.m-retry {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: var(--r-s);
+    color: var(--fg-3);
+    font-size: 10px;
+    font-family: var(--font);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.m-retry:hover {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+    color: var(--warn);
+}
+
+.m-retry svg {
+    flex-shrink: 0;
+}
+
+/* ---- Print: hide input ---- */
+@media print {
+    .input-area { display: none !important; }
+}
+
+/* ---- Reduced Motion ---- */
+@media (prefers-reduced-motion: reduce) {
+    .input-box,
+    .btn-send,
+    .input-tool,
+    .img-t,
+    .dot-s,
+    .input-hint {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
+
+/* ---- Dark Mode Adaptation ---- */
+@media (prefers-color-scheme: dark) {
+    .input-box {
+        background: var(--bg-raised);
+        border-color: var(--border);
+    }
+    .input-box:focus-within {
+        box-shadow:
+            0 0 0 3px rgba(37, 99, 235, 0.12),
+            0 4px 16px rgba(0, 0, 0, 0.2);
+    }
+    .kbd-hint {
+        background: var(--bg-sunken);
+        border-color: var(--border);
+        box-shadow: 0 1px 0 var(--border);
+    }
+}
